@@ -1,11 +1,8 @@
 import pandas as pd
 import pickle
-from imblearn.over_sampling import RandomOverSampler
 import matplotlib.pyplot as plt
 from sklearn.metrics import accuracy_score, f1_score, confusion_matrix, classification_report
 import seaborn as sns
-import warnings
-from sklearn.exceptions import ConvergenceWarning
 
 PICKLE_DIR = "pickle files"
 
