@@ -3,7 +3,6 @@ import mediapipe as mp
 import pickle
 from collections import deque
 
-
 PICKLE_DIR = "pickle files"
 
 # ----------------------------- LOAD SCALER AND MODEL -----------------------------
