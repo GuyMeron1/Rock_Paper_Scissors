@@ -26,6 +26,7 @@ def get_rule_based_player_action(hand):
         return 2
     else:
         return None
+
 def determine_winner(player_move_key, ai_move_key):
     if player_move_key == ai_move_key:
         return "Tie"
@@ -96,7 +97,6 @@ while True:
 
     # GAME TIMING & LOGIC
     if startGame:
-
         if not stateResult:
             # Update timer
             timer = time.time() - initialTime
@@ -113,7 +113,7 @@ while True:
                 if hands_list:
                     hand = hands_list[0]
 
-                    # 1. GET ML PREDICTION (For fallback and display)
+                    # 1. PLAYER INTENT (ML ONLY)
                     lm_list = hand["lmList"]
                     data = []
                     for lm in lm_list:
@@ -123,40 +123,34 @@ while True:
                     X = scaler.transform([data])
                     ml_prediction = model.predict(X)[0]
                     pred_queue.append(ml_prediction)
+                    player_ml_key = ml_prediction
+                    print(f"Player intent (ML): {GESTURE_MAP[player_ml_key]}")
 
-                    # 2. DETERMINE PLAYER MOVE
-                    # Explicitly calculate finger status (fixes KeyError)
-                    finger_status_array = detector.fingersUp(hand)
-                    hand['fingers'] = finger_status_array
-
-                    # Try rule-based first
-                    rule_based_key = get_rule_based_player_action(hand)
-
-                    # If rule-based fails (None), fall back to ML model prediction
-                    if rule_based_key is None:
-                        player_move_key = ml_prediction
-                        print(f"Move by Rule-Based (Mediapipe): None | Fallback to ML: {GESTURE_MAP[player_move_key]}")
-                    else:
-                        player_move_key = rule_based_key
-                        print(f"Move by Rule-Based (Mediapipe): {GESTURE_MAP[player_move_key]}")
-
-                    # 3. DETERMINE AI MOVE (Guaranteed Win Logic)
-                    # AI picks the move that beats the player's final move: (Player + 1) % 3
-                    ai_move_key = (player_move_key + 1) % 3
-
-                    # 4. DISPLAY AI MOVE & DETERMINE WINNER
+                    # 2. AI MOVE (reacts to ML intent)
+                    ai_move_key = (player_ml_key + 1) % 3
                     ai_gesture_name = GESTURE_MAP.get(ai_move_key)
-                    print("AI Wining Move: " + str(ai_gesture_name))
+                    print(f"AI Wining Move (against ML intent): {ai_gesture_name}")
 
-                    # Overwrite background with AI image
+                    # Display AI image
                     imgAI = cv2.imread(f"Resources/{ai_gesture_name}.png", cv2.IMREAD_UNCHANGED)
                     imgAI = cv2.resize(imgAI, (0, 0), None, fx=1.3, fy=1.3)
                     if imgAI is None:
                         print(f"Error: Could not find or load image at Resources/{ai_gesture_name}.png")
                     imgBG = cvzone.overlayPNG(imgBG, imgAI, (230, 510))
 
-                    # Since AI move is designed to win, the result should reflect the comparison.
-                    winner = determine_winner(player_move_key, ai_move_key)
+                    # 3. PLAYER ACTUAL MOVE (Mediapipe)
+                    finger_status_array = detector.fingersUp(hand)
+                    hand['fingers'] = finger_status_array
+                    player_mp_key = get_rule_based_player_action(hand)
+
+                    if player_mp_key is None:
+                        print("Could not clearly detect player move with Mediapipe")
+                        continue  # skip scoring if detection fails
+
+                    print(f"Player actual (Mediapipe): {GESTURE_MAP[player_mp_key]}")
+
+                    # 4. DETERMINE WINNER (Mediapipe vs AI)
+                    winner = determine_winner(player_mp_key, ai_move_key)
                     print("RESULT - " + winner)
 
                     # 5. UPDATE SCORE
