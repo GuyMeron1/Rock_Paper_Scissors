@@ -5,7 +5,7 @@ from collections import deque
 
 PICKLE_DIR = "pickle files"
 
-# ----------------------------- LOAD SCALER AND MODEL -----------------------------
+# LOAD SCALER AND MODEL:
 with open(f"{PICKLE_DIR}/scaler.pkl", "rb") as f:
     scaler = pickle.load(f)
 
@@ -13,7 +13,7 @@ with open(f"{PICKLE_DIR}/best_model.pkl", "rb") as f:
     model = pickle.load(f)
 
 
-# ----------------------------- MEDIA PIPE SETUP -----------------------------
+# MEDIA PIPE SETUP:
 mp_hands = mp.solutions.hands
 mp_drawing = mp.solutions.drawing_utils
 hands = mp_hands.Hands(
@@ -23,7 +23,7 @@ hands = mp_hands.Hands(
     min_tracking_confidence=0.5
 )
 
-# ----------------------------- VIDEO CAPTURE -----------------------------
+# VIDEO CAPTURE:
 cap = cv2.VideoCapture(0)
 
 # Gesture mapping
@@ -33,7 +33,7 @@ gesture_map = {0: "rock", 1: "paper", 2: "scissors"}
 smooth_window = 5
 pred_queue = deque(maxlen=smooth_window)
 
-# ----------------------------- MAIN LOOP -----------------------------
+# MAIN LOOP:
 try:
     while True:
         ret, frame = cap.read()

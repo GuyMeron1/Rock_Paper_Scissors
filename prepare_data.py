@@ -9,16 +9,16 @@ import pickle
 
 PICKLE_DIR = "pickle files"
 
-# ---------------- CONFIG ----------------
+# CONFIG
 BASE = "itemis_rock_paper_scissors_lizard_spock_train_test/rock_paper_scissors_lizard_spock"
 CLASSES = {"rock": 0, "paper": 1, "scissors": 2}  # only these for now
 
-# ---------------- INITIALIZE MEDIAPIPE ----------------
+# INITIALIZE MEDIAPIPE
 mp_hands = mp.solutions.hands
 hands = mp_hands.Hands(static_image_mode=True, max_num_hands=1, min_detection_confidence=0.5)
 
 
-# ---------------- EXTRACT LANDMARKS FROM FOLDER ----------------
+# EXTRACT LANDMARKS FROM FOLDER
 def extract_from_folder(path, label_name):
     """
     Extract hand landmarks from all images in a folder
@@ -56,7 +56,7 @@ def extract_from_folder(path, label_name):
     return rows
 
 
-# ---------------- BUILD DATAFRAME ----------------
+# BUILD DATAFRAME:
 print("=" * 60)
 print("EXTRACTING HAND LANDMARKS FROM ALL DATA")
 print("=" * 60)
@@ -84,13 +84,13 @@ df = pd.DataFrame(all_rows, columns=cols)
 print(f"\nTotal samples collected: {len(df)}")
 print(f"Feature vector size: 63 (21 landmarks × 3 coordinates)")
 
-# ---------------- SHUFFLE DATA ----------------
+# SHUFFLE DATA:
 print("\n" + "=" * 60)
 print("SHUFFLING DATA")
 print("=" * 60)
 df = df.sample(frac=1, random_state=42).reset_index(drop=True)
 
-# ---------------- SPLIT DATA (60% / 20% / 20%) ----------------
+# SPLIT DATA (60% / 20% / 20%):
 print("\n" + "=" * 60)
 print("SPLITTING INTO TRAIN/VALID/TEST")
 print("=" * 60)
@@ -102,7 +102,7 @@ print(f"Validation set: {len(valid)} samples (20%)")
 print(f"Test set: {len(test)} samples (20%)")
 
 
-# ---------------- SCALE & OVERSAMPLE ----------------
+# SCALE & OVERSAMPLE:
 def scale_dataset(dataframe, scaler=None, oversample=False, fit=True):
     """
     Scale features and optionally oversample minority classes
@@ -151,7 +151,7 @@ X_train, Y_train, scaler = scale_dataset(train, oversample=True, fit=True)
 X_valid, Y_valid, _ = scale_dataset(valid, scaler=scaler, fit=False)
 X_test, Y_test, _ = scale_dataset(test, scaler=scaler, fit=False)
 
-# ---------------- SAVE ----------------
+# SAVE:
 print("\n" + "=" * 60)
 print("SAVING DATA TO PICKLE FILES")
 print("=" * 60)

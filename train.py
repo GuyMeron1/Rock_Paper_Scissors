@@ -11,7 +11,7 @@ from sklearn.exceptions import ConvergenceWarning
 
 PICKLE_DIR = "pickle files"
 
-# ---------------- LOAD DATA ----------------
+# LOAD DATA:
 with open(f"{PICKLE_DIR}/X_train.pkl", "rb") as f: X_train = pickle.load(f)
 with open(f"{PICKLE_DIR}/Y_train.pkl", "rb") as f: Y_train = pickle.load(f)
 with open(f"{PICKLE_DIR}/X_valid.pkl", "rb") as f: X_valid = pickle.load(f)
@@ -22,7 +22,7 @@ with open(f"{PICKLE_DIR}/Y_test.pkl", "rb") as f: Y_test = pickle.load(f)
 
 warnings.filterwarnings("ignore", category=ConvergenceWarning)
 
-# ---------------- TRAIN FUNCTIONS ----------------
+# TRAIN FUNCTIONS:
 def train_knn():
     param_grid = {'n_neighbors': [1,3,5,7,9,11,15,21,31], 'p':[1,2]}
     metrics = {}
@@ -164,7 +164,7 @@ def train_nn():
     return best_nn
 
 
-# ---------------- TRAIN ALL MODELS ----------------
+# TRAIN ALL MODELS:
 models = {'knn':train_knn(),
           'naive_bayes':train_nb(),
           'decision_tree':train_dt(),
@@ -173,7 +173,7 @@ models = {'knn':train_knn(),
 
 print("All models trained and saved.")
 
-# ---------------- PICK BEST MODEL ----------------
+# PICK BEST MODEL:
 best_score = 0
 best_model = None
 for name, model in models.items():
